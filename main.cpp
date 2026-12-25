@@ -2,7 +2,7 @@
 
 void command(Keeper& list, int key) {
     if (key == 1) {
-        int kind = number(L"1 студент, 2 преподаватель, 3 администрация",
+        int kind = number(L"1. Студент, 2. Преподаватель, 3. Сотрудник",
                           1, 3);
         int i = number(L"Позиция", 1, list.size() + 1) - 1;
         auto item = create(kind);
@@ -24,21 +24,21 @@ void command(Keeper& list, int key) {
         list.erase(number(L"Номер записи", 1, list.size()) - 1);
         wcout << L"Запись удалена.\n";
     } else if (key == 5) {
-        fs::path file(ask(L"Куда сохранить"));
+        fs::path file(ask(L"Путь к файлу для сохранения"));
         if (fs::exists(file) &&
-            !number(L"Заменить файл? 1 да, 0 нет", 0, 1)) return;
+            !number(L"Перезаписать файл? 1 (да), 0 (нет)", 0, 1)) return;
         list.save(file);
         wcout << L"Сохранено записей: " << list.size() << L'\n';
     } else if (key == 6) {
-        fs::path file(ask(L"Откуда загрузить"));
+        fs::path file(ask(L"Путь к файлу со списком"));
         if (list.size() &&
-            !number(L"Заменить список? 1 да, 0 нет", 0, 1)) return;
+            !number(L"Заменить текущий список? 1 (да), 0 (нет)", 0, 1)) return;
         list.load(file);
         wcout << L"Загружено записей: " << list.size() << L'\n';
     } else {
         int i = number(L"Номер записи", 1, list.size()) - 1;
         list.insert(list.size(), list[i].clone());
-        wcout << L"Копия добавлена в конец.\n";
+        wcout << L"Копия добавлена в конец списка.\n";
     }
 }
 

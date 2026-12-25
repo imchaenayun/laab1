@@ -44,14 +44,17 @@ void Student::setMajor(const Text& value) {
 
 int Student::getYear() const { return year; }
 void Student::setYear(int value) {
-    if (value < 1) throw std::invalid_argument("Курс меньше 1.");
+    if (value < 1)
+        throw std::invalid_argument(
+            "Номер курса должен быть не меньше 1.");
     year = value;
 }
 
 double Student::getGrade() const { return grade; }
 void Student::setGrade(double value) {
     if (!std::isfinite(value) || value < 0 || value > 5)
-        throw std::invalid_argument("Введите балл от 0 до 5.");
+        throw std::invalid_argument(
+            "Средний балл должен быть от 0 до 5.");
     grade = value;
 }
 
@@ -64,12 +67,13 @@ void Student::edit() {
     setGroup(ask(L"Группа"));
     setMajor(ask(L"Специальность"));
     setYear(parseInt(ask(L"Курс"), 1, INT_MAX));
-    Text s = ask(L"Средний балл (0..5)");
+    Text s = ask(L"Средний балл (от 0 до 5)");
     for (auto& c : s) if (c == L',') c = L'.';
     double value;
     std::wistringstream in(s);
     if (!(in >> value) || !(in >> std::ws).eof())
-        throw std::invalid_argument("Некорректный балл.");
+        throw std::invalid_argument(
+            "Введите средний балл числом, например 4,5.");
     setGrade(value);
 }
 
@@ -97,7 +101,8 @@ void Student::load(std::wistream& in) {
              >> std::quoted(major)
              >> year
              >> grade))
-        throw std::runtime_error("Повреждена запись Student.");
+        throw std::runtime_error(
+            "Не удалось прочитать данные студента.");
     setName(fullName);
     setGroup(group);
     setMajor(major);

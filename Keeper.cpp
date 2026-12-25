@@ -19,7 +19,9 @@ Keeper::Keeper() : capacity(0) {
 }
 
 Keeper::Keeper(int reserve) : capacity(reserve) {
-    if (reserve < 0) throw std::invalid_argument("Отрицательный размер.");
+    if (reserve < 0)
+        throw std::invalid_argument(
+            "Размер списка не может быть отрицательным.");
     data = std::make_unique<Ptr[]>(capacity);
     trace(L"Keeper", L"конструктор с параметрами", this);
 }
@@ -50,7 +52,7 @@ int Keeper::size() const { return count; }
 
 void Keeper::check(int i) const {
     if (i < 0 || i >= count)
-        throw std::out_of_range("Запись не найдена.");
+        throw std::out_of_range("В списке нет записи с таким номером.");
 }
 
 const Base& Keeper::operator[](int i) const {
@@ -60,10 +62,12 @@ const Base& Keeper::operator[](int i) const {
 
 void Keeper::insert(int i, Ptr item) {
     if (!item || i < 0 || i > count)
-        throw std::invalid_argument("Ошибка вставки.");
+        throw std::invalid_argument(
+            "Не удалось добавить запись на эту позицию.");
     if (count == capacity) {
         if (capacity > INT_MAX / 2)
-            throw std::length_error("Слишком много записей.");
+            throw std::length_error(
+                "Список заполнен. Удалите ненужные записи.");
         int n = capacity ? 2 * capacity : 1;
         auto next = std::make_unique<Ptr[]>(n);
         for (int j = 0; j < count; ++j) next[j] = std::move(data[j]);
@@ -84,7 +88,8 @@ void Keeper::erase(int i) {
 
 void Keeper::replace(int i, Ptr item) {
     check(i);
-    if (!item) throw std::invalid_argument("Объект не задан.");
+    if (!item)
+        throw std::invalid_argument("Нет данных для замены записи.");
     data[i] = std::move(item);
 }
 
@@ -101,24 +106,28 @@ void Keeper::load(const fs::path& path) {
     int n;
     if (!(in >> magic >> n) || magic != L"VUZ1" || n < 0 ||
         !std::getline(in, line) || !trim(line).empty())
-        throw std::runtime_error("Неверный заголовок файла.");
+        throw std::runtime_error(
+            "Выберите файл со списком, сохранённый в этой программе.");
 
     // Старые данные останутся в памяти до проверки последней строки.
     Keeper temp;
     for (int i = 0; i < n; ++i) {
         int kind;
         if (!std::getline(in, line))
-            throw std::runtime_error("Не хватает записей.");
+            throw std::runtime_error(
+                "В файле меньше записей, чем указано в первой строке.");
         std::wistringstream row(line);
         if (!(row >> kind))
-            throw std::runtime_error("Нет типа записи.");
+            throw std::runtime_error(
+                "В начале строки должен стоять номер типа записи.");
         auto obj = create(kind);
         obj->load(row);
         if (!(row >> std::ws).eof())
-            throw std::runtime_error("Лишнее поле в записи.");
+            throw std::runtime_error("В записи слишком много полей.");
         temp.insert(i, std::move(obj));
     }
     if (!(in >> std::ws).eof())
-        throw std::runtime_error("Лишние данные в конце файла.");
+        throw std::runtime_error(
+            "После последней записи в файле остались лишние данные.");
     swap(temp);
 }

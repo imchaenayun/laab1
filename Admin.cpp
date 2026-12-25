@@ -73,7 +73,8 @@ void Admin::load(std::wistream& in) {
              >> std::quoted(job)
              >> std::quoted(phone)
              >> std::quoted(area)))
-        throw std::runtime_error("Повреждена запись Admin.");
+        throw std::runtime_error(
+            "Не удалось прочитать данные сотрудника.");
     setName(fullName);
     setJob(job);
     setPhone(phone);

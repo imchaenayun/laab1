@@ -61,7 +61,8 @@ void Teacher::load(std::wistream& in) {
     if (!(in >> std::quoted(fullName)
              >> std::quoted(groups)
              >> std::quoted(subjects)))
-        throw std::runtime_error("Повреждена запись Teacher.");
+        throw std::runtime_error(
+            "Не удалось прочитать данные преподавателя.");
     setName(fullName);
     setGroups(groups);
     setSubjects(subjects);
